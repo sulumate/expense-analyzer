@@ -94,3 +94,21 @@ def test_custom_category_rule_takes_priority(client: TestClient) -> None:
     assert created_rule.status_code == 201
     assert transaction.json()["category"] == "Education"
     assert transaction.json()["categorization_confidence"] == "0.990"
+
+
+def test_transaction_list_is_paginated(client: TestClient) -> None:
+    headers = register_user(client)
+    for index in range(3):
+        response = client.post(
+            "/api/v1/transactions",
+            headers=headers,
+            json=transaction_payload(merchant=f"Merchant {index}"),
+        )
+        assert response.status_code == 201
+
+    first_page = client.get("/api/v1/transactions?page=1&page_size=2", headers=headers)
+    second_page = client.get("/api/v1/transactions?page=2&page_size=2", headers=headers)
+
+    assert len(first_page.json()["items"]) == 2
+    assert len(second_page.json()["items"]) == 1
+    assert first_page.json()["pagination"]["total_pages"] == 2

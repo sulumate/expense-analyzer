@@ -4,6 +4,7 @@ import json
 import math
 import uuid
 from datetime import date
+from decimal import Decimal
 from typing import Annotated
 
 from fastapi import APIRouter, File, HTTPException, Query, Response, UploadFile, status
@@ -111,7 +112,7 @@ def create_transaction(
     )
     category, confidence = categorize(payload.merchant, payload.description, rules)
     if payload.category:
-        category, confidence = payload.category, payload.amount * 0 + 1
+        category, confidence = payload.category, Decimal("1.000")
 
     transaction = Transaction(
         user_id=current_user.id,

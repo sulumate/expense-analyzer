@@ -24,4 +24,6 @@ def test_demo_seed_is_repeatable_and_login_ready(client: TestClient) -> None:
     assert login.status_code == 200
     assert insights.status_code == 200
     assert insights.json()["recurring_payments"]
-    assert insights.json()["anomalies"]
+    anomaly_merchants = {item["merchant"] for item in insights.json()["anomalies"]}
+    assert "Air Astana" in anomaly_merchants
+    assert "Student residence rent" not in anomaly_merchants

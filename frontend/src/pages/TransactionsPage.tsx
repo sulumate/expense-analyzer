@@ -18,6 +18,7 @@ export function TransactionsPage() {
   const [search, setSearch] = useState("");
   const [category, setCategory] = useState("");
   const [type, setType] = useState("");
+  const [page, setPage] = useState(1);
   const [importOpen, setImportOpen] = useState(false);
   const deferredSearch = useDeferredValue(search);
   const queryClient = useQueryClient();
@@ -25,7 +26,10 @@ export function TransactionsPage() {
     queryKey: ["categories"],
     queryFn: api.categories,
   });
-  const params = new URLSearchParams({ page_size: "100" });
+  const params = new URLSearchParams({
+    page: String(page),
+    page_size: "20",
+  });
   if (deferredSearch) params.set("search", deferredSearch);
   if (category) params.set("category", category);
   if (type) params.set("transaction_type", type);
@@ -56,7 +60,10 @@ export function TransactionsPage() {
           <Search size={18} />
           <input
             aria-label="Search transactions"
-            onChange={(event) => setSearch(event.target.value)}
+            onChange={(event) => {
+              setSearch(event.target.value);
+              setPage(1);
+            }}
             placeholder="Search merchants or descriptions"
             value={search}
           />
@@ -68,7 +75,10 @@ export function TransactionsPage() {
           <select
             aria-label="Transaction type"
             value={type}
-            onChange={(event) => setType(event.target.value)}
+            onChange={(event) => {
+              setType(event.target.value);
+              setPage(1);
+            }}
           >
             <option value="">All types</option>
             <option value="expense">Expenses</option>
@@ -77,7 +87,10 @@ export function TransactionsPage() {
           <select
             aria-label="Category"
             value={category}
-            onChange={(event) => setCategory(event.target.value)}
+            onChange={(event) => {
+              setCategory(event.target.value);
+              setPage(1);
+            }}
           >
             <option value="">All categories</option>
             {categories.data?.map((item) => (
@@ -113,76 +126,100 @@ export function TransactionsPage() {
             <span className="spin-ring" /> Loading transactions…
           </div>
         ) : transactions.data?.items.length ? (
-          <div className="data-table-wrap">
-            <table className="data-table">
-              <thead>
-                <tr>
-                  <th>Date</th>
-                  <th>Merchant</th>
-                  <th>Category</th>
-                  <th>Source</th>
-                  <th className="data-table__amount">Amount</th>
-                  <th>
-                    <span className="sr-only">Actions</span>
-                  </th>
-                </tr>
-              </thead>
-              <tbody>
-                {transactions.data.items.map((transaction) => (
-                  <tr key={transaction.id}>
-                    <td data-label="Date">
-                      {formatDate(transaction.occurred_on)}
-                    </td>
-                    <td data-label="Merchant">
-                      <span className="table-merchant">
-                        <strong>{transaction.merchant}</strong>
-                        <small>
-                          {transaction.description || "No description"}
-                        </small>
-                      </span>
-                    </td>
-                    <td data-label="Category">
-                      <span className="category-tag">
-                        {transaction.category}
-                      </span>
-                    </td>
-                    <td data-label="Source">
-                      <span
-                        className={`source-tag source-tag--${transaction.source}`}
-                      >
-                        {transaction.source.replace("_", " ")}
-                      </span>
-                    </td>
-                    <td
-                      className={`data-table__amount money money--${transaction.transaction_type}`}
-                      data-label="Amount"
-                    >
-                      {transaction.transaction_type === "expense" ? "−" : "+"}
-                      {formatMoney(transaction.amount)}
-                    </td>
-                    <td className="data-table__action">
-                      <button
-                        className="icon-button icon-button--danger"
-                        aria-label={`Delete ${transaction.merchant}`}
-                        disabled={remove.isPending}
-                        onClick={() => {
-                          if (
-                            window.confirm(
-                              `Delete the transaction from ${transaction.merchant}?`,
-                            )
-                          ) {
-                            remove.mutate(transaction.id);
-                          }
-                        }}
-                      >
-                        <Trash2 size={16} />
-                      </button>
-                    </td>
+          <>
+            <div className="data-table-wrap">
+              <table className="data-table">
+                <thead>
+                  <tr>
+                    <th>Date</th>
+                    <th>Merchant</th>
+                    <th>Category</th>
+                    <th>Source</th>
+                    <th className="data-table__amount">Amount</th>
+                    <th>
+                      <span className="sr-only">Actions</span>
+                    </th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+                </thead>
+                <tbody>
+                  {transactions.data.items.map((transaction) => (
+                    <tr key={transaction.id}>
+                      <td data-label="Date">
+                        {formatDate(transaction.occurred_on)}
+                      </td>
+                      <td data-label="Merchant">
+                        <span className="table-merchant">
+                          <strong>{transaction.merchant}</strong>
+                          <small>
+                            {transaction.description || "No description"}
+                          </small>
+                        </span>
+                      </td>
+                      <td data-label="Category">
+                        <span className="category-tag">
+                          {transaction.category}
+                        </span>
+                      </td>
+                      <td data-label="Source">
+                        <span
+                          className={`source-tag source-tag--${transaction.source}`}
+                        >
+                          {transaction.source.replace("_", " ")}
+                        </span>
+                      </td>
+                      <td
+                        className={`data-table__amount money money--${transaction.transaction_type}`}
+                        data-label="Amount"
+                      >
+                        {transaction.transaction_type === "expense" ? "−" : "+"}
+                        {formatMoney(transaction.amount)}
+                      </td>
+                      <td className="data-table__action">
+                        <button
+                          className="icon-button icon-button--danger"
+                          aria-label={`Delete ${transaction.merchant}`}
+                          disabled={remove.isPending}
+                          onClick={() => {
+                            if (
+                              window.confirm(
+                                `Delete the transaction from ${transaction.merchant}?`,
+                              )
+                            ) {
+                              remove.mutate(transaction.id);
+                            }
+                          }}
+                        >
+                          <Trash2 size={16} />
+                        </button>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+            <footer className="pagination">
+              <span>
+                Page {transactions.data.pagination.page} of{" "}
+                {transactions.data.pagination.total_pages}
+              </span>
+              <div>
+                <button
+                  className="button button--ghost"
+                  disabled={page <= 1}
+                  onClick={() => setPage((current) => Math.max(1, current - 1))}
+                >
+                  Previous
+                </button>
+                <button
+                  className="button button--ghost"
+                  disabled={page >= transactions.data.pagination.total_pages}
+                  onClick={() => setPage((current) => current + 1)}
+                >
+                  Next
+                </button>
+              </div>
+            </footer>
+          </>
         ) : (
           <div className="empty-panel">
             <EmptyState

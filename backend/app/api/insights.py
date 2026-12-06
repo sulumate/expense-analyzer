@@ -16,6 +16,7 @@ from app.schemas import (
 )
 from app.seed import shift_month
 from app.services.analytics import detect_anomalies, detect_recurring, forecast_month
+from app.services.categorization import normalize_text
 
 router = APIRouter(prefix="/insights", tags=["insights"])
 
@@ -40,8 +41,13 @@ def spending_insights(
             .order_by(Transaction.occurred_on)
         )
     )
-    anomalies = detect_anomalies(transactions)
     recurring = detect_recurring(transactions)
+    recurring_merchants = {normalize_text(item.merchant) for item in recurring}
+    anomalies = [
+        item
+        for item in detect_anomalies(transactions)
+        if normalize_text(item.merchant) not in recurring_merchants
+    ]
     forecast = forecast_month(transactions, selected_month)
 
     budget_total = sum(
