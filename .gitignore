@@ -1,2 +1,27 @@
-venv/
+# Python
 __pycache__/
+*.py[cod]
+*.egg-info/
+.coverage
+.mypy_cache/
+.pytest_cache/
+.ruff_cache/
+.venv/
+htmlcov/
+
+# Frontend
+frontend/node_modules/
+frontend/dist/
+frontend/coverage/
+
+# Runtime data and secrets
+.env
+*.db
+*.sqlite3
+uploads/
+
+# IDE and operating system
+.DS_Store
+.idea/
+.vscode/
+

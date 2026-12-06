@@ -1,0 +1,51 @@
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+[project]
+name = "tengewise-api"
+version = "0.1.0"
+description = "Explainable personal finance API for the TengeWise portfolio project"
+requires-python = ">=3.12"
+dependencies = [
+  "alembic>=1.17,<2",
+  "email-validator>=2.2,<3",
+  "fastapi>=0.124,<1",
+  "pyjwt>=2.10,<3",
+  "pwdlib[argon2]>=0.3,<1",
+  "pydantic-settings>=2.12,<3",
+  "python-multipart>=0.0.20,<1",
+  "sqlalchemy>=2.0.45,<3",
+  "uvicorn[standard]>=0.38,<1",
+]
+
+[project.optional-dependencies]
+postgres = ["psycopg[binary]>=3.3,<4"]
+dev = [
+  "httpx>=0.28,<1",
+  "mypy>=1.19,<2",
+  "pytest>=9,<10",
+  "pytest-cov>=7,<8",
+  "ruff>=0.14,<1",
+]
+
+[tool.hatch.build.targets.wheel]
+packages = ["app"]
+
+[tool.pytest.ini_options]
+addopts = "-q --strict-markers --cov=app --cov-report=term-missing"
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "SIM", "RUF"]
+
+[tool.mypy]
+python_version = "3.12"
+plugins = ["pydantic.mypy"]
+strict = true
+warn_unused_ignores = true
+
