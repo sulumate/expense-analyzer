@@ -3,6 +3,7 @@ from collections.abc import Generator
 
 os.environ.setdefault("TENWISE_DATABASE_URL", "sqlite:///./test.db")
 os.environ.setdefault("TENWISE_JWT_SECRET", "test-secret-that-is-long-enough-for-ci")
+os.environ.setdefault("TENWISE_SEED_DEMO_DATA", "false")
 
 import pytest
 from fastapi.testclient import TestClient

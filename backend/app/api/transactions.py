@@ -174,7 +174,7 @@ def upload_csv(
         job = import_csv(db, current_user, file.filename, file.file.read())
     except ValueError as error:
         raise HTTPException(
-            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY, detail=str(error)
+            status_code=status.HTTP_422_UNPROCESSABLE_CONTENT, detail=str(error)
         ) from None
     errors = [ImportError.model_validate(item) for item in json.loads(job.errors_json)]
     return ImportResult(

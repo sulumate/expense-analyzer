@@ -14,6 +14,7 @@ class Settings(BaseSettings):
     jwt_secret: str = Field(default="local-development-secret-change-me", min_length=24)
     access_token_minutes: int = 60
     cors_origins: str = "http://localhost:5173,http://127.0.0.1:5173"
+    seed_demo_data: bool = True
 
     @property
     def allowed_origins(self) -> list[str]:

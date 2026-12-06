@@ -136,3 +136,108 @@ class CategoryRuleResponse(CategoryRuleCreate):
 
     id: uuid.UUID
     priority: int
+
+
+class BudgetUpsert(BaseModel):
+    category: str = Field(min_length=1, max_length=60)
+    month: date
+    limit_amount: Decimal = Field(gt=0, max_digits=14, decimal_places=2)
+
+    @field_validator("month")
+    @classmethod
+    def require_first_day(cls, value: date) -> date:
+        if value.day != 1:
+            raise ValueError("month must be the first day of a month")
+        return value
+
+
+class BudgetResponse(BaseModel):
+    id: uuid.UUID
+    category: str
+    month: date
+    limit_amount: Decimal
+    spent_amount: Decimal
+    remaining_amount: Decimal
+    usage_percent: Decimal
+    status: str
+
+
+class CategoryBreakdownItem(BaseModel):
+    category: str
+    amount: Decimal
+    percentage: Decimal
+    color: str
+
+
+class DailyTrendItem(BaseModel):
+    date: date
+    expense: Decimal
+    income: Decimal
+
+
+class MerchantSummary(BaseModel):
+    merchant: str
+    amount: Decimal
+    transaction_count: int
+
+
+class DashboardSummary(BaseModel):
+    month: date
+    total_expenses: Decimal
+    total_income: Decimal
+    net_cash_flow: Decimal
+    previous_month_expenses: Decimal
+    expense_change_percent: Decimal | None
+    budget_total: Decimal
+    budget_remaining: Decimal
+    savings_rate_percent: Decimal | None
+    category_breakdown: list[CategoryBreakdownItem]
+    daily_trend: list[DailyTrendItem]
+    top_merchants: list[MerchantSummary]
+    recent_transactions: list[TransactionResponse]
+
+
+class AnomalyInsight(BaseModel):
+    transaction_id: uuid.UUID
+    merchant: str
+    category: str
+    occurred_on: date
+    amount: Decimal
+    score: Decimal
+    explanation: str
+
+
+class RecurringInsight(BaseModel):
+    merchant: str
+    category: str
+    typical_amount: Decimal
+    occurrences: int
+    interval_days: int
+    next_expected_on: date
+    confidence: str
+
+
+class ForecastInsight(BaseModel):
+    current_spend: Decimal
+    projected_spend: Decimal
+    lower_bound: Decimal
+    upper_bound: Decimal
+    days_elapsed: int
+    days_in_month: int
+    confidence: str
+    explanation: str
+
+
+class SmartTip(BaseModel):
+    id: str
+    severity: str
+    title: str
+    message: str
+
+
+class InsightsResponse(BaseModel):
+    month: date
+    anomalies: list[AnomalyInsight]
+    recurring_payments: list[RecurringInsight]
+    forecast: ForecastInsight
+    tips: list[SmartTip]

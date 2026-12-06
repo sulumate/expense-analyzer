@@ -6,14 +6,18 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from app import models  # noqa: F401
-from app.api import auth, categories, transactions
+from app.api import auth, budgets, categories, dashboard, insights, transactions
 from app.core.config import get_settings
-from app.db import Base, engine
+from app.db import Base, SessionLocal, engine
+from app.seed import seed_demo_account
 
 
 @asynccontextmanager
 async def lifespan(_: FastAPI) -> AsyncIterator[None]:
     Base.metadata.create_all(bind=engine)
+    if settings.seed_demo_data:
+        with SessionLocal() as db:
+            seed_demo_account(db)
     yield
 
 
@@ -32,7 +36,10 @@ app.add_middleware(
     allow_headers=["*"],
 )
 app.include_router(auth.router, prefix=settings.api_prefix)
+app.include_router(budgets.router, prefix=settings.api_prefix)
 app.include_router(categories.router, prefix=settings.api_prefix)
+app.include_router(dashboard.router, prefix=settings.api_prefix)
+app.include_router(insights.router, prefix=settings.api_prefix)
 app.include_router(transactions.router, prefix=settings.api_prefix)
 
 
