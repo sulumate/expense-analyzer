@@ -1,0 +1,10 @@
+date,description,amount,type,category
+2026-12-01,Monthly scholarship,65000,income,Income
+2026-12-02,Magnum supermarket,-12840,expense,Groceries
+2026-12-03,Yandex Go taxi,-2180,expense,Transport
+2026-12-04,Campus canteen,-2450,expense,Dining
+2026-12-05,Netflix subscription,-4990,expense,Subscriptions
+2026-12-06,Coffee Boom,-1850,expense,Dining
+2026-12-07,Аптека 24/7,-6300,expense,Health
+2026-12-08,Kino.kz tickets,-5200,expense,Entertainment
+

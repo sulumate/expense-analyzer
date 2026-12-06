@@ -1,0 +1,10 @@
+Database migrations are managed by Alembic.
+
+Create a migration after changing SQLAlchemy models:
+
+    alembic revision --autogenerate -m "describe the change"
+
+Apply migrations:
+
+    alembic upgrade head
+

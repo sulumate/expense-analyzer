@@ -1,0 +1,57 @@
+name: tengewise
+
+services:
+  database:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-tengewise}
+      POSTGRES_USER: ${POSTGRES_USER:-tengewise}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-local-tengewise-password}
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    restart: unless-stopped
+
+  backend:
+    build:
+      context: ./backend
+    environment:
+      TENWISE_DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-tengewise}:${POSTGRES_PASSWORD:-local-tengewise-password}@database:5432/${POSTGRES_DB:-tengewise}
+      TENWISE_JWT_SECRET: ${TENWISE_JWT_SECRET:-compose-only-secret-change-before-deploying}
+      TENWISE_CORS_ORIGINS: http://localhost:8080,http://127.0.0.1:8080
+      TENWISE_SEED_DEMO_DATA: ${TENWISE_SEED_DEMO_DATA:-true}
+      TENWISE_ENVIRONMENT: container
+    depends_on:
+      database:
+        condition: service_healthy
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "python",
+          "-c",
+          "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=2)",
+        ]
+      interval: 10s
+      timeout: 3s
+      retries: 6
+      start_period: 15s
+    restart: unless-stopped
+
+  frontend:
+    build:
+      context: ./frontend
+    ports:
+      - "8080:80"
+    depends_on:
+      backend:
+        condition: service_healthy
+    restart: unless-stopped
+
+volumes:
+  postgres-data:
+
