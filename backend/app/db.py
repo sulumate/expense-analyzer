@@ -19,4 +19,3 @@ SessionLocal = sessionmaker(bind=engine, autocommit=False, autoflush=False, expi
 def get_db() -> Generator[Session, None, None]:
     with SessionLocal() as session:
         yield session
-

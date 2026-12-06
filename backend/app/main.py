@@ -5,6 +5,8 @@ from typing import Any
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
+from app import models  # noqa: F401
+from app.api import auth, categories, transactions
 from app.core.config import get_settings
 from app.db import Base, engine
 
@@ -29,9 +31,11 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+app.include_router(auth.router, prefix=settings.api_prefix)
+app.include_router(categories.router, prefix=settings.api_prefix)
+app.include_router(transactions.router, prefix=settings.api_prefix)
 
 
 @app.get("/health", tags=["system"])
 def health() -> dict[str, Any]:
     return {"status": "ok", "service": "tengewise-api", "version": app.version}
-
